@@ -300,11 +300,11 @@ defmodule LlmComposer.Providers.Utils do
     }
   end
 
-  # Only Chat Completions on OpenAI and OpenRouter take `strict` on a function tool. An
-  # OpenAI-compatible endpoint that rejects it (Ollama, Fireworks...) sets `strict_tools: false`.
+  # Only Chat Completions on OpenAI and OpenRouter take `strict` on a function tool. Off unless
+  # `strict_tools: true`: OpenAI-compatible endpoints (Ollama, Fireworks...) may reject it.
   defp maybe_strict(tool_function, true, provider, opts)
        when provider in [:open_ai, :open_router] do
-    if get_config(provider, :strict_tools, opts, true),
+    if get_config(provider, :strict_tools, opts, false),
       do: Map.put(tool_function, "strict", true),
       else: tool_function
   end

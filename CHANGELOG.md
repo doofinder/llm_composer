@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
-- `LlmComposer.Function` takes a `strict` field (default `false`). When `true`, the `OpenAI` and `OpenRouter` providers send the tool with `"strict": true`, so the provider constrains the call's arguments to the function's schema (constrained decoding) instead of treating the schema as a hint. The schema must follow OpenAI's strict-mode rules. The other providers ignore it; `OpenAIResponses` already sends every tool as strict. For an OpenAI-compatible endpoint that rejects `strict` (Ollama, Fireworks...), pass `strict_tools: false` in the provider options, or set it under `config :llm_composer, :open_ai` / `:open_router`.
+- `LlmComposer.Function` takes a `strict` field (default `false`). When `true` and the provider has `strict_tools: true`, the `OpenAI` and `OpenRouter` providers send the tool with `"strict": true`, so the provider constrains the call's arguments to the function's schema (constrained decoding) instead of treating the schema as a hint. The schema must follow OpenAI's strict-mode rules. The other providers ignore it; `OpenAIResponses` already sends every tool as strict. `strict_tools` (default `false`) goes in the provider options or under `config :llm_composer, :open_ai` / `:open_router`; it is off by default because OpenAI-compatible endpoints (Ollama, Fireworks...) may reject `strict`.
 
 ## [0.21.1] - 2026-09-28
 
