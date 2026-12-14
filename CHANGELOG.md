@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.2] - 2026-12-14
+
+### Added
+
+- `LlmComposer.Function` takes a `strict` field (default `false`). When `true`, the `OpenAI` and `OpenRouter` providers send the tool with `"strict": true`, so the provider constrains the call's arguments to the function's schema (constrained decoding) instead of treating the schema as a hint. The schema must follow OpenAI's strict-mode rules. The other providers ignore it; `OpenAIResponses` already sends every tool as strict.
+
 ## [0.21.1] - 2026-09-28
 
 ### Changed

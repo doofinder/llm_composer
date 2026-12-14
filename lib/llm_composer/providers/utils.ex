@@ -268,11 +268,7 @@ defmodule LlmComposer.Providers.Utils do
        when provider in [:open_ai, :open_ai_responses, :ollama, :open_router] do
     %{
       type: "function",
-      function: %{
-        "name" => function.name,
-        "description" => function.description,
-        "parameters" => function.schema
-      }
+      function: maybe_strict(base_function(function), function.strict, provider)
     }
   end
 
@@ -293,6 +289,20 @@ defmodule LlmComposer.Providers.Utils do
       }
     }
   end
+
+  defp base_function(%LlmComposer.Function{} = function) do
+    %{
+      "name" => function.name,
+      "description" => function.description,
+      "parameters" => function.schema
+    }
+  end
+
+  # Only Chat Completions on OpenAI and OpenRouter take `strict` on a function tool.
+  defp maybe_strict(tool_function, true, provider) when provider in [:open_ai, :open_router],
+    do: Map.put(tool_function, "strict", true)
+
+  defp maybe_strict(tool_function, _strict, _provider), do: tool_function
 
   @spec maybe_put(map(), String.t(), any()) :: map()
   defp maybe_put(map, _key, nil), do: map
