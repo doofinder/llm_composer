@@ -132,11 +132,13 @@ defmodule LlmComposer.Providers.Utils do
     end)
   end
 
-  @spec get_tools([LlmComposer.Function.t()] | nil, atom) :: nil | [map()]
-  def get_tools(nil, _provider), do: nil
+  @spec get_tools([LlmComposer.Function.t()] | nil, atom, keyword()) :: nil | [map()]
+  def get_tools(functions, provider, opts \\ [])
 
-  def get_tools(functions, provider) when is_list(functions) do
-    Enum.map(functions, &transform_fn_to_tool(&1, provider))
+  def get_tools(nil, _provider, _opts), do: nil
+
+  def get_tools(functions, provider, opts) when is_list(functions) do
+    Enum.map(functions, &transform_fn_to_tool(&1, provider, opts))
   end
 
   @spec get_req_opts(keyword()) :: keyword()
@@ -264,19 +266,15 @@ defmodule LlmComposer.Providers.Utils do
     end
   end
 
-  defp transform_fn_to_tool(%LlmComposer.Function{} = function, provider)
+  defp transform_fn_to_tool(%LlmComposer.Function{} = function, provider, opts)
        when provider in [:open_ai, :open_ai_responses, :ollama, :open_router] do
     %{
       type: "function",
-      function: %{
-        "name" => function.name,
-        "description" => function.description,
-        "parameters" => function.schema
-      }
+      function: maybe_strict(base_function(function), function.strict, provider, opts)
     }
   end
 
-  defp transform_fn_to_tool(%LlmComposer.Function{} = function, :google) do
+  defp transform_fn_to_tool(%LlmComposer.Function{} = function, :google, _opts) do
     %{
       "name" => function.name,
       "description" => function.description,
@@ -284,7 +282,7 @@ defmodule LlmComposer.Providers.Utils do
     }
   end
 
-  defp transform_fn_to_tool(%LlmComposer.Function{} = function, :bedrock) do
+  defp transform_fn_to_tool(%LlmComposer.Function{} = function, :bedrock, _opts) do
     %{
       "toolSpec" => %{
         "name" => function.name,
@@ -293,6 +291,25 @@ defmodule LlmComposer.Providers.Utils do
       }
     }
   end
+
+  defp base_function(%LlmComposer.Function{} = function) do
+    %{
+      "name" => function.name,
+      "description" => function.description,
+      "parameters" => function.schema
+    }
+  end
+
+  # Only Chat Completions on OpenAI and OpenRouter take `strict` on a function tool. Off unless
+  # `strict_tools: true`: OpenAI-compatible endpoints (Ollama, Fireworks...) may reject it.
+  defp maybe_strict(tool_function, true, provider, opts)
+       when provider in [:open_ai, :open_router] do
+    if get_config(provider, :strict_tools, opts, false),
+      do: Map.put(tool_function, "strict", true),
+      else: tool_function
+  end
+
+  defp maybe_strict(tool_function, _strict, _provider, _opts), do: tool_function
 
   @spec maybe_put(map(), String.t(), any()) :: map()
   defp maybe_put(map, _key, nil), do: map
