@@ -42,7 +42,7 @@ defmodule LlmComposer.Providers.OpenAI do
     tools =
       opts
       |> Keyword.get(:functions)
-      |> Utils.get_tools(name())
+      |> Utils.get_tools(name(), opts)
 
     base_request = %{
       model: model,

@@ -10,7 +10,7 @@ defmodule LlmComposer.Function do
     - `name`: A string that uniquely identifies the function within the language model's context.
     - `description`: A brief description of the function, outlining its purpose and expected usage.
     - `schema`: A map that defines the input schema of the function, detailing the expected parameters and their types. This helps the language model understand how to correctly format the input when calling the function.
-    - `strict`: When `true`, the OpenAI and OpenRouter (Chat Completions) providers send the tool with `"strict": true`, so the provider constrains the arguments to `schema`. The schema must then follow OpenAI's strict-mode rules (`additionalProperties: false` on every object, every property listed in `required`). Ignored by the other providers. Defaults to `false`.
+    - `strict`: When `true`, the OpenAI and OpenRouter (Chat Completions) providers send the tool with `"strict": true`, so the provider constrains the arguments to `schema`. The schema must then follow OpenAI's strict-mode rules (`additionalProperties: false` on every object, every property listed in `required`). Ignored by the other providers. Defaults to `false`. For an OpenAI-compatible endpoint that rejects `strict`, pass `strict_tools: false` in the provider options (or set it under `config :llm_composer, :open_ai`).
 
   ## Example
 
