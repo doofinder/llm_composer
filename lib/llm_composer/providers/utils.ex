@@ -141,13 +141,23 @@ defmodule LlmComposer.Providers.Utils do
     Enum.map(functions, &transform_fn_to_tool(&1, provider, opts))
   end
 
+  @doc """
+  Builds the per request Tesla options: the stream adapter options when streaming, and the
+  configured `:timeout` as the adapter `receive_timeout` so adapters like Finch honour it.
+  """
   @spec get_req_opts(keyword()) :: keyword()
   def get_req_opts(opts) do
-    if Keyword.get(opts, :stream_response) do
-      [adapter: stream_adapter_opts()]
-    else
-      []
-    end
+    timeout = Keyword.get(opts, :timeout, Application.get_env(:llm_composer, :timeout, 50_000))
+    adapter_opts = [receive_timeout: timeout]
+
+    base =
+      if Keyword.get(opts, :stream_response) do
+        [adapter: stream_adapter_opts()]
+      else
+        []
+      end
+
+    Keyword.update(base, :adapter, adapter_opts, &Keyword.merge(&1, adapter_opts))
   end
 
   @doc """
@@ -167,14 +177,7 @@ defmodule LlmComposer.Providers.Utils do
   end
 
   @spec get_open_ai_request_opts(keyword()) :: keyword()
-  def get_open_ai_request_opts(opts) do
-    timeout = Keyword.get(opts, :timeout, Application.get_env(:llm_composer, :timeout, 50_000))
-    adapter_opts = [receive_timeout: timeout]
-
-    opts
-    |> get_req_opts()
-    |> Keyword.update(:adapter, adapter_opts, &Keyword.merge(&1, adapter_opts))
-  end
+  def get_open_ai_request_opts(opts), do: get_req_opts(opts)
 
   @spec get_config(atom, atom, keyword, any) :: any
   def get_config(provider_key, key, opts, default \\ nil) do

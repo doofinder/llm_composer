@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.3] - 2026-12-22
+
+### Fixed
+
+- Fixed the configured `:timeout` being ignored by the `Google`, `OpenRouter` and `Ollama` providers when a non Mint Tesla adapter such as Finch is used, so requests fell back to Finch's 15s default `receive_timeout`. `LlmComposer.Providers.Utils.get_req_opts/1` now always forwards `receive_timeout` (the same thing `OpenAI` and `OpenAIResponses` already did through `get_open_ai_request_opts/1`, which now just delegates to it). Same class of bug as the Bedrock Finch fix (#121).
+
 ## [0.21.2] - 2026-12-14
 
 ### Added
