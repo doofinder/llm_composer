@@ -38,10 +38,7 @@ defmodule LlmComposer.ProviderResponse.Parser.Google do
       [first_candidate | _] ->
         content = first_candidate["content"]
 
-        message_content =
-          content["parts"]
-          |> hd()
-          |> Map.get("text")
+        {message_content, reasoning} = extract_text_and_reasoning(content["parts"])
 
         role =
           case content["role"] do
@@ -57,7 +54,8 @@ defmodule LlmComposer.ProviderResponse.Parser.Google do
 
         main_response = %{
           Message.new(role, message_content, %{original: content})
-          | function_calls: FunctionCallExtractors.from_google_parts(content)
+          | function_calls: FunctionCallExtractors.from_google_parts(content),
+            reasoning: reasoning
         }
 
         {:ok,
@@ -94,4 +92,19 @@ defmodule LlmComposer.ProviderResponse.Parser.Google do
        response: result
      }}
   end
+
+  # Thought parts (`"thought" => true`) carry the reasoning summary, the rest is the answer.
+  # Same split as the stream parser.
+  defp extract_text_and_reasoning(parts) when is_list(parts) do
+    {thought_parts, text_parts} = Enum.split_with(parts, &Map.get(&1, "thought"))
+    raw_text = Enum.map_join(text_parts, "", &Map.get(&1, "text", ""))
+    raw_reasoning = Enum.map_join(thought_parts, "", &Map.get(&1, "text", ""))
+
+    text = if raw_text == "", do: nil, else: raw_text
+    reasoning = if raw_reasoning == "", do: nil, else: raw_reasoning
+
+    {text, reasoning}
+  end
+
+  defp extract_text_and_reasoning(_parts), do: {nil, nil}
 end

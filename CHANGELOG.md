@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.3] - 2026-12-22
+
+### Fixed
+
+- Fixed `LlmComposer.ProviderResponse.Parser.Google` returning the thought summary instead of the answer when Gemini thinking is enabled (`includeThoughts`), and dropping every text part after the first. Non-streaming responses now split parts the same way the stream parser does (#100): text parts are joined into `content` and thought parts are joined into `reasoning`.
+
 ## [0.21.2] - 2026-12-14
 
 ### Added
