@@ -85,7 +85,9 @@ defmodule LlmComposer.Providers.UtilsTest do
       end
     end)
 
-    assert Utils.get_req_opts(stream_response: true) == [adapter: [response: :stream]]
+    assert Utils.get_req_opts(stream_response: true) == [
+             adapter: [response: :stream, receive_timeout: 50_000]
+           ]
   end
 
   test "get_req_opts returns mint stream adapter when configured adapter is mint" do
@@ -101,11 +103,14 @@ defmodule LlmComposer.Providers.UtilsTest do
       end
     end)
 
-    assert Utils.get_req_opts(stream_response: true) == [adapter: [body_as: :stream]]
+    assert Utils.get_req_opts(stream_response: true) == [
+             adapter: [body_as: :stream, receive_timeout: 50_000]
+           ]
   end
 
-  test "get_req_opts returns empty list when stream_response not set" do
-    assert Utils.get_req_opts([]) == []
+  test "get_req_opts only carries receive_timeout when stream_response not set" do
+    assert Utils.get_req_opts([]) == [adapter: [receive_timeout: 50_000]]
+    assert Utils.get_req_opts(timeout: 90_000) == [adapter: [receive_timeout: 90_000]]
   end
 
   test "merge_request_params adds new keys" do
